@@ -1,0 +1,159 @@
+# Freelancer Application
+
+An end‑to‑end job marketplace where Employers post jobs and Freelancers apply, with an Admin panel to monitor activity. This monorepo contains both the backend (Node/Express/MongoDB) and the frontend (React + Vite).
+
+## Live URL
+
+- Frontend (public): https://freelancer-application-frontend.onrender.com
+
+Tip: If you are testing as Admin, use the “Admin” link in the header to sign in, then use the Admin Dashboard.
+
+## Repository Structure
+
+- `backend/` — Node.js, Express, Mongoose
+- `frontend/` — React (Vite), TailwindCSS
+
+## Key Features
+
+- Admin
+  - Login for Admin and protected Admin Dashboard
+  - Analytics widgets: avg applications per job, jobs last 30 days, total applications, budget distribution, most active employers
+  - Tables (full width): Freelancers, Employers, Jobs
+  - In‑app navigation to Job Details and Employer Public Profile
+  - Browse jobs page for Admin: `/admin/jobs`
+
+- Employers
+  - Sign up / Sign in
+  - Post jobs, view jobs, view job details
+  - See applications on their jobs
+
+- Freelancers
+  - Sign up / Sign in
+  - Browse and view jobs
+  - Apply to jobs
+  - Public freelancer profiles (portfolio)
+
+## Quick Start
+
+Prerequisites:
+
+- Node.js 18+
+- MongoDB Atlas or MongoDB connection string
+
+Install dependencies:
+
+```bash
+# From repo root
+cd backend && npm install
+cd ../frontend && npm install
+```
+
+Start development servers:
+
+```bash
+# Backend
+cd backend
+npm run dev
+
+# Frontend (in a separate terminal)
+cd frontend
+npm run dev
+```
+
+By default, the frontend dev server runs on http://localhost:5173 and the backend on http://localhost:4000.
+
+## Environment Variables
+
+Create `backend/.env` with:
+
+```
+PORT=4000
+MONGODB_URI=your_mongodb_uri
+MONGODB_DB=freelance
+MAIL_SERVICE=gmail
+MAIL_USER=your_gmail
+MAIL_PASS=your_app_password
+MAIL_FROM="Your App <your_gmail>"
+JWT_SECRET=your_jwt_secret
+
+# Optional for initial admin bootstrap route
+ADMIN_BOOTSTRAP_TOKEN=some-secret
+
+# Optional seed overrides
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=StrongPassword123!
+ADMIN_NAME=Administrator
+```
+
+Create `frontend/.env` if needed (e.g., API base):
+
+```
+VITE_API_BASE=http://localhost:4000/api
+```
+
+Note: The frontend HTTP client (`frontend/src/services/http.js`) reads this base.
+
+## Seeding an Admin
+
+We provide a seed script to create an Admin account.
+
+```bash
+cd backend
+npm run seed:admin
+```
+
+The script reads `MONGODB_URI`. It will use the env vars `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_NAME` if provided; otherwise defaults are used.
+
+Alternatively, you can use the bootstrap endpoint once (if `ADMIN_BOOTSTRAP_TOKEN` is set):
+
+```
+POST /api/admin/bootstrap
+Headers: x-bootstrap-token: <ADMIN_BOOTSTRAP_TOKEN>
+Body: { "email": "...", "password": "...", "fullName": "..." }
+```
+
+## Important Routes
+
+- Frontend
+  - Admin Login: `/admin/login`
+  - Admin Dashboard: `/admin/dashboard`
+  - Admin Browse Jobs: `/admin/jobs`
+  - Public Employer Profile: `/employers/:id`
+  - Job Details: `/jobs/:id`
+  - Public Freelancer Profile: `/freelancers/:id`
+
+- Backend (examples)
+  - `GET /api/users?role=freelancer` — List freelancers
+  - `GET /api/employers` — List employers
+  - `GET /api/employers/:id` — Employer details (public)
+  - `GET /api/jobs` — List jobs
+  - `GET /api/jobs/:id` — Job details
+  - `POST /api/employers/signup|signin` — Employer auth
+  - `POST /api/admin/signin` — Admin auth
+
+## Admin UX Details
+
+- From Admin Dashboard → Jobs table → “View Job” opens `/jobs/:id` and the back link returns to the Admin Dashboard.
+- Employers table “View” opens `/employers/:id` (public employer profile component).
+
+## Deployment
+
+- Frontend is deployed at: https://freelancer-application-frontend.onrender.com
+  - Configure `VITE_API_BASE` to point to your backend’s public URL.
+- Backend can be deployed to Render/Heroku/other providers.
+
+## Tech Stack
+
+- Frontend: React, Vite, TailwindCSS, React Router
+- Backend: Node.js, Express, Mongoose (MongoDB)
+- Auth: JWT (separate tokens for user and admin)
+
+## Development Notes
+
+- Admin and User sessions are separated (`admin_token` vs `auth_token`).
+- The admin can browse jobs and read details in‑app without being redirected away.
+- Analytics in the dashboard are number‑based for clarity and speed.
+
+## License
+
+MIT (or your preferred license)
